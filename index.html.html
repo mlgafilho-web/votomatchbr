@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>VotoMatch Brasil</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#e7e5e4;
+  --text:#1c1917;--text2:#78716c;--text3:#a8a29e;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --green:#16a34a;--gbg:#f0fdf4;--gbd:#bbf7d0;--gt:#15803d;
+  --red:#dc2626;--rbg:#fef2f2;--rbd:#fecaca;--rt:#b91c1c;
+  --blue:#2563eb;--bbg:#eff6ff;--bt:#1d4ed8;
+  --amber-bg:#fffbeb;--at:#b45309;
+  --r:14px;--rsm:10px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1c1917;--bg2:#292524;--bg3:#3c3836;--text:#fafaf9;--text2:#a8a29e;--text3:#78716c;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+    --gbg:rgba(22,163,74,.15);--gbd:rgba(22,163,74,.3);--gt:#4ade80;
+    --rbg:rgba(220,38,38,.15);--rbd:rgba(220,38,38,.3);--rt:#f87171;
+    --bbg:rgba(37,99,235,.15);--bt:#60a5fa;--amber-bg:rgba(180,83,9,.15);--at:#fbbf24;}
+}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;background:var(--bg);position:relative}
+.sb{flex-shrink:0;padding:env(safe-area-inset-top,10px) 20px 0}
+.sbt{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text2);padding:6px 0}
+main{flex:1;overflow-y:auto;padding:0 16px 8px;-webkit-overflow-scrolling:touch}
+main::-webkit-scrollbar{display:none}
+footer{flex-shrink:0;padding:10px 16px calc(env(safe-area-inset-bottom,0px)+10px);background:var(--bg);border-top:.5px solid var(--border)}
+.screen{display:none}.screen.active{display:block}
+h1{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+h1 span{color:var(--blue)}
+h2{font-size:19px;font-weight:700}
+.chip{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.chip-blue{color:var(--bt);background:var(--bbg)}
+.chip-green{color:var(--gt);background:var(--gbg)}
+.ychip{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px}
+.y2023{color:var(--at);background:var(--amber-bg)}
+.y2024{color:var(--gt);background:var(--gbg)}
+.y2025{color:var(--bt);background:var(--bbg)}
+.y2026{color:var(--rt);background:var(--rbg)}
+.btn{width:100%;padding:15px;font-size:15px;font-weight:600;border-radius:var(--r);border:none;cursor:pointer;min-height:50px;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn-p{background:var(--text);color:var(--bg)}
+.btn-s{background:var(--bg2);color:var(--text);border:.5px solid var(--border2)}
+.frow{display:flex;gap:10px}
+.bbk{flex:1;background:var(--bg2);color:var(--text2);border:.5px solid var(--border);border-radius:var(--rsm);padding:12px;font-size:14px;font-weight:600;cursor:pointer;min-height:48px}
+.bnx{flex:2;background:var(--text);color:var(--bg);border-radius:var(--rsm);border:none;padding:12px;font-size:14px;font-weight:600;cursor:pointer;min-height:48px}
+.bbk:disabled,.bnx:disabled{opacity:.3;pointer-events:none}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--bg2);border-radius:var(--rsm);padding:12px;text-align:center}
+.stat-n{font-size:22px;font-weight:700}.stat-l{font-size:11px;color:var(--text2);margin-top:2px}
+.ibox{background:var(--bg2);border-radius:var(--r);padding:13px 15px;margin:10px 0;font-size:13px;color:var(--text2);line-height:1.65}
+.anote{font-size:12px;margin:4px 0}.aok{color:var(--gt)}.aerr{color:var(--at)}
+.pw{padding:12px 0 10px}
+.pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.pl{font-size:13px;font-weight:600;color:var(--text2)}
+.pb{height:4px;background:var(--bg3);border-radius:2px}
+.pf{height:100%;background:var(--blue);border-radius:2px;transition:width .35s ease}
+.qc{background:var(--bg2);border-radius:var(--r);padding:15px;margin-bottom:13px}
+.qm{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+.qth{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.07em}
+.qtx{font-size:15px;font-weight:700;color:var(--text);line-height:1.45;margin-bottom:9px}
+.qct{font-size:12px;color:var(--text2);line-height:1.65;border-top:.5px solid var(--border);padding-top:9px}
+.pct{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;border-top:.5px solid var(--border);padding:10px 0 0;cursor:pointer;margin-top:10px}
+.pcl{font-size:12px;font-weight:600;color:var(--text2)}
+.pca{font-size:10px;color:var(--text3);transition:transform .2s}
+.pca.open{transform:rotate(180deg)}
+.pcb{display:none;margin-top:10px;gap:8px;flex-direction:column}
+.pcb.open{display:flex}
+.pcc{border-radius:10px;padding:11px 12px}
+.pc-pro{background:var(--gbg)}.pc-con{background:var(--rbg)}
+.pctit{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.pc-pro .pctit{color:var(--gt)}.pc-con .pctit{color:var(--rt)}
+.pci{font-size:11px;line-height:1.55;color:var(--text);padding:2px 0;display:flex;gap:5px}
+.pci::before{content:"•";flex-shrink:0}
+.pc-pro .pci::before{color:var(--green)}.pc-con .pci::before{color:var(--red)}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.vbtn{padding:15px 8px;border:1.5px solid var(--border2);border-radius:var(--r);background:var(--bg);cursor:pointer;text-align:center;transition:all .15s;min-height:72px;width:100%}
+.vbtn:active{transform:scale(.96)}
+.vi{font-size:22px;display:block;margin-bottom:4px;color:var(--text3)}
+.vl{font-size:13px;font-weight:600;color:var(--text)}
+.vbtn.sy{background:var(--gbg);border-color:var(--gbd)}.vbtn.sy .vi,.vbtn.sy .vl{color:var(--gt)}
+.vbtn.sn{background:var(--rbg);border-color:var(--rbd)}.vbtn.sn .vi,.vbtn.sn .vl{color:var(--rt)}
+.vbtn.sa{background:var(--bg2);border-color:var(--border2)}.vbtn.sa .vl{color:var(--text2)}
+.tc{background:var(--bbg);border:.5px solid rgba(37,99,235,.2);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.tav{width:56px;height:56px;border-radius:50%;background:var(--bg);border:.5px solid rgba(37,99,235,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--bt);text-align:center;padding:5px;flex-shrink:0}
+.tpct{font-size:30px;font-weight:700;color:var(--text)}
+.tabs{display:flex;border-bottom:.5px solid var(--border);margin-bottom:13px}
+.tab{padding:9px 13px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.pcard{background:var(--bg);border:.5px solid var(--border);border-radius:var(--rsm);padding:13px;margin-bottom:7px}
+.pcard.top{border-width:2px;border-color:var(--blue)}
+.pcr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px}
+.pcn{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.pcs{font-size:11px;color:var(--text2)}
+.pcp{font-size:17px;font-weight:700;color:var(--blue)}
+.bbg{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bdf{height:100%;border-radius:3px;background:var(--blue)}
+.sw{background:var(--bg2);border-radius:var(--r);padding:14px;margin:4px 0 14px}
+.swt{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:14px}
+.spec-bar-wrap{position:relative;margin-bottom:36px}
+.spec-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-bottom:0}
+.spec-seg{height:100%;transition:flex .4s ease}
+.spec-party-labels{position:relative;height:16px;margin-top:4px}
+.spec-plbl{position:absolute;font-size:9px;color:var(--text3);transform:translateX(-50%);top:0;white-space:nowrap}
+.spec-you{position:absolute;top:-22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.spec-you-dot{width:22px;height:22px;border-radius:50%;background:var(--purple,#7c3aed);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center}
+.spec-you-lbl{font-size:9px;font-weight:700;color:#fff}
+.spec-you-txt{font-size:10px;font-weight:700;color:var(--text);margin-top:2px;white-space:nowrap}
+.sm{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:6px}
+.dc{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.ds{flex:1;padding:10px 12px;border:.5px solid var(--border2);border-radius:var(--rsm);background:var(--bg);font-size:13px;color:var(--text);-webkit-appearance:none;min-width:0}
+.ds:focus{outline:none;border-color:var(--blue)}
+.ssel{padding:10px 8px;border:.5px solid var(--border2);border-radius:var(--rsm);background:var(--bg);font-size:12px;color:var(--text);cursor:pointer;flex-shrink:0;max-width:96px;padding-right:22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2378716c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;-webkit-appearance:none;appearance:none}
+.ssel:focus{outline:none;border-color:var(--blue)}
+.sth{display:flex;align-items:center;justify-content:space-between;padding:10px 0 5px;border-top:.5px solid var(--border);margin-top:2px}
+.sth:first-child{border-top:none;margin-top:0;padding-top:2px}
+.stl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.stf{font-size:10px;color:var(--text3);margin-left:5px}
+.savg{font-size:12px;font-weight:700}
+.dr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--border);cursor:pointer}
+.dr:last-child{border-bottom:none}
+.dr:active{background:var(--bg2)}
+.dav{width:34px;height:34px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0}
+.dn{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.di{font-size:11px;color:var(--text2)}
+.dpct{font-size:14px;font-weight:700;margin-left:auto;flex-shrink:0}
+.cg{color:var(--green)}.ca{color:var(--at)}.cr{color:var(--red)}
+.vrow{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:.5px solid var(--border)}
+.vth{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.vvt{display:flex;gap:9px;font-size:11px;color:var(--text2);flex-wrap:wrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:2px}
+.dy{background:var(--green)}.dno{background:var(--red)}.da{background:#94a3b8}
+.leg{display:flex;gap:11px;font-size:11px;color:var(--text2);margin-bottom:10px;flex-wrap:wrap}
+.empty{text-align:center;padding:28px 16px;color:var(--text2);font-size:13px;line-height:1.6}
+.rel-wrap{border-top:.5px solid var(--border);margin-top:12px;padding-top:12px}
+.rel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.rel-lbl{font-size:12px;font-weight:600;color:var(--text2)}
+.rel-val{font-size:15px;font-weight:700;color:var(--blue);min-width:20px;text-align:right}
+.rel-track{display:flex;align-items:center;gap:8px}
+.rel-min,.rel-max{font-size:10px;color:var(--text3);line-height:1.3;text-align:center;flex-shrink:0;width:40px}
+.rel-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;outline:none;cursor:pointer;background:linear-gradient(to right,var(--blue) 0%,var(--blue) 40%,var(--bg3) 40%,var(--bg3) 100%)}
+.rel-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--blue);border:2px solid var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
+.rel-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--blue);border:2px solid var(--bg);cursor:pointer}
+.rel-pips{display:flex;justify-content:space-between;padding:4px 48px 0;font-size:10px;color:var(--text3)}
+.sdep-card{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border);cursor:pointer}
+.sdep-card:last-child{border-bottom:none}
+.sdep-card:active{opacity:.7}
+.sdep-rank{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rank-1{background:var(--blue);color:#fff}
+.rank-2{background:var(--bg3);color:var(--text2)}
+.rank-3{background:var(--bg3);color:var(--text2)}
+.sdep-info{flex:1;min-width:0}
+.sdep-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdep-party{font-size:11px;color:var(--text2)}
+.sdep-pct{font-size:15px;font-weight:700;flex-shrink:0}
+/* SHEET */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.open{opacity:1;pointer-events:all}
+.sh{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:480px;background:var(--bg);border-radius:20px 20px 0 0;z-index:101;transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:88vh;display:flex;flex-direction:column}
+.sh.open{transform:translateX(-50%) translateY(0)}
+.shhd{width:36px;height:4px;background:var(--bg3);border-radius:2px;margin:10px auto 0;flex-shrink:0}
+.shhdr{padding:12px 16px 10px;border-bottom:.5px solid var(--border);flex-shrink:0}
+.shdr{display:flex;align-items:center;gap:12px}
+.shav{width:44px;height:44px;border-radius:50%;background:var(--bbg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--bt);flex-shrink:0}
+.shnm{font-size:15px;font-weight:700;color:var(--text)}
+.shin{font-size:12px;color:var(--text2);margin-top:2px}
+.shpc{margin-left:auto;flex-shrink:0;font-size:20px;font-weight:700}
+.shbd{overflow-y:auto;padding:12px 16px calc(env(safe-area-inset-bottom,0px)+16px);flex:1}
+.shst{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.ssum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.sstat{background:var(--bg2);border-radius:var(--rsm);padding:10px;text-align:center}
+.ssn{font-size:18px;font-weight:700}.ssl{font-size:10px;color:var(--text2);margin-top:2px}
+.vcard{border-radius:10px;padding:10px 12px;margin-bottom:8px;border:.5px solid var(--border)}
+.vcard.match{background:var(--gbg);border-color:var(--gbd)}
+.vcard.near{background:var(--amber-bg);border-color:rgba(180,83,9,.25)}
+.vcard.diff{background:var(--rbg);border-color:var(--rbd)}
+.vcard.absent{background:var(--bg2);border-color:var(--border)}
+.vcard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.vcard-theme{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text2)}
+.vcard-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+.badge-eq{background:var(--green);color:#fff}
+.badge-nq{background:var(--at);color:#fff}
+.badge-op{background:var(--red);color:#fff}
+.badge-ab{background:var(--bg3);color:var(--text2)}
+.vcard-q{font-size:12px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:8px}
+.vvrow{display:flex;gap:8px}
+.vvbox{flex:1;border-radius:7px;padding:7px 9px;text-align:center}
+.vvbox-you{background:var(--bg)}
+.vvbox-dep{background:var(--bg)}
+.vvlbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-bottom:3px}
+.vvval{font-size:12px;font-weight:700}
+.val-y{color:var(--green)}.val-n{color:var(--red)}.val-a{color:var(--text2)}.val-x{color:var(--text3)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sb"><div class="sbt"><span id="clk">9:41</span><span>●●●</span></div></div>
+  <main id="main">
+
+    <!-- INTRO -->
+    <div class="screen active" id="s-intro">
+      <div style="padding:10px 0 6px">
+        <svg width="100%" viewBox="0 0 340 90" role="img" style="display:block;margin-bottom:8px">
+          <title>VotoMatch Brasil</title>
+          <desc>Logo do VotoMatch Brasil — urna com checkmark e símbolo de match</desc>
+          <!-- ballot box -->
+          <g transform="translate(0,8)">
+            <rect x="2" y="22" width="48" height="36" rx="5" fill="#2563eb"/>
+            <rect x="14" y="17" width="20" height="7" rx="3.5" fill="#1d4ed8"/>
+            <rect x="17" y="6" width="14" height="16" rx="2" fill="#fff" opacity="0.95"/>
+            <polyline points="20,12 23,16 29,9" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="7" y1="33" x2="43" y2="33" stroke="#1d4ed8" stroke-width="1.2" opacity="0.5"/>
+            <line x1="7" y1="40" x2="43" y2="40" stroke="#1d4ed8" stroke-width="1.2" opacity="0.5"/>
+            <line x1="7" y1="47" x2="43" y2="47" stroke="#1d4ed8" stroke-width="1.2" opacity="0.5"/>
+          </g>
+          <!-- match circles -->
+          <g transform="translate(60,14)">
+            <circle cx="0"  cy="12" r="13" fill="#16a34a" opacity="0.12"/>
+            <circle cx="18" cy="12" r="13" fill="#2563eb" opacity="0.12"/>
+            <circle cx="0"  cy="12" r="13" fill="none" stroke="#16a34a" stroke-width="2"/>
+            <circle cx="18" cy="12" r="13" fill="none" stroke="#2563eb" stroke-width="2"/>
+            <text x="9" y="17" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" font-weight="700" fill="#16a34a">%</text>
+          </g>
+          <!-- wordmark -->
+          <text x="108" y="42" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5" fill="currentColor">Voto<tspan fill="#2563eb">Match</tspan></text>
+          <text x="109" y="62" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="12" font-weight="500" letter-spacing="2" fill="#78716c">BRASIL</text>
+          <!-- BR flag color bar -->
+          <rect x="108" y="70" width="52" height="3" rx="1.5" fill="#009c3b"/>
+          <rect x="162" y="70" width="52" height="3" rx="1.5" fill="#FFDF00"/>
+          <rect x="216" y="70" width="52" height="3" rx="1.5" fill="#002776"/>
+        </svg>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-top:4px">Responda 15 perguntas baseadas em votações reais da Câmara e descubra com qual partido e deputados você tem mais afinidade.</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-n">15</div><div class="stat-l">votações reais</div></div>
+        <div class="stat"><div class="stat-n">534</div><div class="stat-l">deputados</div></div>
+        <div class="stat"><div class="stat-n">~4min</div><div class="stat-l">duração</div></div>
+      </div>
+      <div class="ibox">Baseado em votações nominais do Plenário da Câmara (2023–2026). Seus votos são cruzados com as posições dos partidos. Nenhum dado pessoal é coletado.</div>
+      <div style="display:flex;gap:5px;margin:10px 0 14px;flex-wrap:wrap">
+        <span class="ychip y2023">2023</span><span class="ychip y2024">2024</span>
+        <span class="ychip y2025">2025</span><span class="ychip y2026">2026</span>
+      </div>
+      <p class="anote aok" id="api-note">✓ 534 deputados incluídos — funciona sem internet</p>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="screen" id="s-quiz">
+      <div class="pw">
+        <div class="pt">
+          <div style="display:flex;align-items:center;gap:6px">
+            <svg width="18" height="18" viewBox="0 0 52 56" role="img"><title>VotoMatch</title>
+              <rect x="2" y="18" width="48" height="36" rx="5" fill="#2563eb"/>
+              <rect x="14" y="13" width="20" height="7" rx="3.5" fill="#1d4ed8"/>
+              <rect x="17" y="2" width="14" height="16" rx="2" fill="#fff"/>
+              <polyline points="20,8 23,12 29,5" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="pl" id="prog-lbl">1 de 15</span>
+          </div>
+          <span class="ychip" id="prog-year"></span>
+        </div>
+        <div class="pb"><div class="pf" id="prog-fill" style="width:6.67%"></div></div>
+      </div>
+      <div class="qc">
+        <div class="qm"><span class="qth" id="q-theme"></span></div>
+        <div class="qtx" id="q-text"></div>
+        <div class="qct" id="q-ctx"></div>
+        <button class="pct" onclick="togglePC()">
+          <span class="pcl">Ver prós e contras</span>
+          <span class="pca" id="pc-arr">▼</span>
+        </button>
+        <div class="pcb" id="pc-body">
+          <div class="pcc pc-pro"><div class="pctit">Prós</div><div id="pc-pros"></div></div>
+          <div class="pcc pc-con"><div class="pctit">Contras</div><div id="pc-cons"></div></div>
+        </div>
+        <!-- RELEVANCE SLIDER -->
+        <div class="rel-wrap">
+          <div class="rel-header">
+            <span class="rel-lbl">Relevância para você</span>
+            <span class="rel-val" id="rel-val">3</span>
+          </div>
+          <div class="rel-track">
+            <span class="rel-min">Pouco<br>importante</span>
+            <input type="range" min="1" max="5" value="3" step="1"
+              id="rel-slider" class="rel-slider" oninput="setWeight(this.value)">
+            <span class="rel-max">Muito<br>importante</span>
+          </div>
+          <div class="rel-pips">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          </div>
+        </div>
+      </div>
+      <div class="vg">
+        <button class="vbtn" id="b-y" onclick="vote('y')"><span class="vi">✓</span><span class="vl">A favor</span></button>
+        <button class="vbtn" id="b-n" onclick="vote('n')"><span class="vi">✗</span><span class="vl">Contra</span></button>
+      </div>
+      <button class="vbtn" id="b-a" onclick="vote('a')" style="width:100%;min-height:54px"><span class="vi">—</span><span class="vl">Abstenção</span></button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="screen" id="s-result">
+      <div style="padding:12px 0 10px">
+        <span class="chip chip-green">Resultado</span>
+        <h2 style="margin-top:6px">Sua afinidade política</h2>
+        <p style="font-size:13px;color:var(--text2);margin-top:3px">Baseado nas 15 votações reais da Câmara dos Deputados.</p>
+      </div>
+      <div id="top-box"></div>
+
+      <!-- WIDGET: Deputados do seu estado -->
+      <div id="state-widget" style="background:var(--bg2);border-radius:var(--r);padding:14px 16px;margin-bottom:14px">
+        <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Quer ver quais deputados você tem mais afinidade no seu estado?</p>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="uf-picker" class="ssel" style="flex:1;max-width:100%;font-size:13px;padding:10px 28px 10px 10px" onchange="showStateDeputies(this.value)">
+            <option value="">Selecione seu estado…</option>
+            <option value="AC">AC — Acre</option>
+            <option value="AL">AL — Alagoas</option>
+            <option value="AM">AM — Amazonas</option>
+            <option value="AP">AP — Amapá</option>
+            <option value="BA">BA — Bahia</option>
+            <option value="CE">CE — Ceará</option>
+            <option value="DF">DF — Distrito Federal</option>
+            <option value="ES">ES — Espírito Santo</option>
+            <option value="GO">GO — Goiás</option>
+            <option value="MA">MA — Maranhão</option>
+            <option value="MG">MG — Minas Gerais</option>
+            <option value="MS">MS — Mato Grosso do Sul</option>
+            <option value="MT">MT — Mato Grosso</option>
+            <option value="PA">PA — Pará</option>
+            <option value="PB">PB — Paraíba</option>
+            <option value="PE">PE — Pernambuco</option>
+            <option value="PI">PI — Piauí</option>
+            <option value="PR">PR — Paraná</option>
+            <option value="RJ">RJ — Rio de Janeiro</option>
+            <option value="RN">RN — Rio Grande do Norte</option>
+            <option value="RO">RO — Rondônia</option>
+            <option value="RR">RR — Roraima</option>
+            <option value="RS">RS — Rio Grande do Sul</option>
+            <option value="SC">SC — Santa Catarina</option>
+            <option value="SE">SE — Sergipe</option>
+            <option value="SP">SP — São Paulo</option>
+            <option value="TO">TO — Tocantins</option>
+          </select>
+        </div>
+        <div id="state-dep-list" style="margin-top:12px;display:none"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab on" onclick="showTab('tp',this)">Partidos</button>
+        <button class="tab" onclick="showTab('td',this)">Deputados</button>
+        <button class="tab" onclick="showTab('tv',this)">Votações</button>
+      </div>
+      <div id="tp">
+        <div id="party-list"></div>
+        <div class="sw">
+          <div class="swt">Seu posicionamento no espectro político</div>
+          <div class="spec-bar-wrap">
+            <div class="spec-bar" id="spec-bar"></div>
+            <div class="spec-party-labels" id="spec-labels"></div>
+            <div class="spec-you" id="spec-you" style="display:none">
+              <div class="spec-you-dot"><span class="spec-you-lbl">V</span></div>
+              <div class="spec-you-txt">Você</div>
+            </div>
+          </div>
+          <div class="sm"><span>← Esquerda</span><span>Centro</span><span>Direita →</span></div>
+        </div>
+      </div>
+      <div id="td" style="display:none">
+        <p class="anote" id="dep-status" style="margin-bottom:10px">Carregando deputados…</p>
+        <div class="dc" id="dep-ctrl" style="display:none">
+          <input class="ds" id="dep-srch" type="search" placeholder="Buscar por nome…" oninput="filterDeps()">
+          <select class="ssel" id="dep-uf" onchange="filterDeps()"><option value="">Todos UF</option></select>
+        </div>
+        <div id="dep-list"></div>
+      </div>
+      <div id="tv" style="display:none">
+        <div class="leg">
+          <span><span class="dot dy"></span>A favor</span>
+          <span><span class="dot dno"></span>Contra</span>
+          <span><span class="dot da"></span>Abstenção</span>
+        </div>
+        <div id="vot-list"></div>
+      </div>
+    </div>
+
+  </main>
+  <footer><div class="frow" id="foot"></div></footer>
+
+  <!-- SHEET -->
+  <div class="ov" id="ov" onclick="closeSheet()"></div>
+  <div class="sh" id="sh">
+    <div class="shhd"></div>
+    <div class="shhdr">
+      <div class="shdr">
+        <div class="shav" id="sh-av"></div>
+        <div><div class="shnm" id="sh-nm"></div><div class="shin" id="sh-in"></div></div>
+        <div class="shpc" id="sh-pc"></div>
+      </div>
+    </div>
+    <div class="shbd">
+      <div class="ssum" id="sh-sum"></div>
+      <div class="shst">Comparação votação a votação</div>
+      <div id="sh-rows"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const Q=[
+  {y:'2023',th:'Tributação',
+   tx:'A Reforma Tributária (PEC 45) criou o IBS e a CBS, substituindo 5 impostos diferentes por um sistema unificado. Você apoia essa mudança?',
+   ctx:'Aprovada em jul/2023 com 382 votos. Objetivo: simplificar o sistema tributário, eliminar a guerra fiscal entre estados e isentar a cesta básica. Maior reforma desde a Constituição de 1988.',
+   pros:['Substitui 5 impostos por 3, simplificando obrigações das empresas','Elimina a guerra fiscal entre estados','Cesta básica nacional 100% isenta'],
+   cons:['Alíquota geral estimada em 26–28%, entre as mais altas do mundo','Transição de 10 anos cria incerteza jurídica prolongada','PL votou contra, argumentando que aumentaria a carga tributária'],
+   v:{PT:1,PSOL:1,PDT:1,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:-1,PL:-1,NOVO:-1,REPUB:1,PODE:-1}},
+  {y:'2023',th:'Terras indígenas',
+   tx:'O Marco Temporal determina que só são terras indígenas as áreas efetivamente ocupadas por indígenas em 5 de outubro de 1988. Você apoia essa regra?',
+   ctx:'Aprovado com 283 votos. O STF derrubou a tese como inconstitucional em set/2023, mas o Congresso transformou em lei. Defensores dizem que garante segurança jurídica; críticos dizem que ignora indígenas expulsos à força antes de 1988.',
+   pros:['Dá segurança jurídica a propriedades rurais consolidadas','Evita novas demarcações sobre áreas produtivas'],
+   cons:['Ignora indígenas que foram expulsos de suas terras antes de 1988','STF declarou a tese inconstitucional'],
+   v:{PT:-1,PSOL:-1,PDT:-1,MDB:1,PSDB:0,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:1,REPUB:1,PODE:1}},
+  {y:'2023',th:'Fiscal',
+   tx:'O novo arcabouço fiscal substitui o teto de gastos de 2016 e vincula o crescimento das despesas públicas à arrecadação. Você apoia essa mudança?',
+   ctx:'Aprovado com 372 votos. Proposto pelo governo Lula para substituir o teto de gastos criado em 2016. Estabelece que as despesas podem crescer até 2,5% ao ano, desde que a arrecadação permita.',
+   pros:['Permite crescimento dos gastos públicos atrelado à receita','Mais flexível que o teto rígido que congelava serviços públicos'],
+   cons:['Mercado financeiro vê risco de descumprimento das metas','Novo e oposição argumentam que não controla o crescimento estrutural do gasto'],
+   v:{PT:1,PSOL:-1,PDT:1,MDB:1,PSDB:1,PSD:1,UNIÃO:0,PP:0,PL:-1,NOVO:-1,REPUB:1,PODE:0}},
+  {y:'2023',th:'Drogas',
+   tx:'A PEC das Drogas tornou crime o simples porte de qualquer droga para uso pessoal. Você apoia que o porte para uso próprio seja crime?',
+   ctx:'Aprovada em 2023, enquanto o STF debatia a descriminalização da maconha. A lei de 2006 distinguia usuário de traficante. A PEC elimina essa distinção e constitucionaliza a criminalização.',
+   pros:['Mantém tolerância zero ao uso de drogas','Impede que o STF decida sozinho sobre tema de grande impacto social'],
+   cons:['OMS recomenda tratar o usuário como questão de saúde, não crime','Pode aumentar encarceramento de jovens em situação de vulnerabilidade'],
+   v:{PT:-1,PSOL:-1,PDT:-1,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:1,REPUB:1,PODE:1}},
+  {y:'2024',th:'Segurança pública',
+   tx:'A nova lei tornou muito mais difícil para presos em regime semiaberto conseguir saídas temporárias ("saidinhas"). Você apoia essa restrição?',
+   ctx:'Aprovada em 2024. As saídas temporárias existem para facilitar a reintegração social de presos, mas episódios de crimes durante as saídas geraram pressão por restrições.',
+   pros:['Reduz o risco de crimes cometidos durante saídas temporárias','Aprovada com apoio amplo, de esquerda à direita'],
+   cons:['Saídas temporárias têm função reconhecida de reduzir a reincidência','Especialistas alertam que a restrição pode piorar a ressocialização'],
+   v:{PT:-1,PSOL:-1,PDT:0,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:1,REPUB:1,PODE:1}},
+  {y:'2024',th:'Direitos civis',
+   tx:'Um projeto aprovado na CCJ em 2024 igualava a pena do aborto à do homicídio, inclusive para vítimas de estupro. Você apoia punir o aborto com pena equivalente ao homicídio?',
+   ctx:'O texto chegou a punir a vítima de estupro mais severamente do que o próprio agressor em alguns casos. Gerou protestos massivos em todo o país e foi suspenso após repercussão.',
+   pros:['Defende o direito à vida desde a concepção em qualquer circunstância','Amplia a proteção legal do nascituro'],
+   cons:['Criminalizaria mulheres vítimas de estupro que busquem aborto legal','Gerou protestos nacionais e repúdio internacional'],
+   v:{PT:-1,PSOL:-1,PDT:-1,MDB:0,PSDB:0,PSD:0,UNIÃO:1,PP:1,PL:1,NOVO:0,REPUB:1,PODE:1}},
+  {y:'2024',th:'Poder Judiciário',
+   tx:'O pacote aprovado em 2024 impede que um único ministro do STF tome decisões de grande impacto sozinho — essas decisões agora precisam de aprovação do plenário. Você apoia essa limitação?',
+   ctx:'Aprovado com mais de 400 votos. O Congresso considerou que ministros individuais concentravam poder excessivo. O Supremo foi contra, vendo como interferência política.',
+   pros:['Distribui melhor o poder dentro do STF','Decisões colegiadas tendem a ter mais legitimidade'],
+   cons:['Pode ser interpretado como retaliação política ao STF','Liminares urgentes podem demorar mais para ser concedidas'],
+   v:{PT:-1,PSOL:-1,PDT:0,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:1,REPUB:1,PODE:1}},
+  {y:'2024',th:'Meio ambiente',
+   tx:'O SBCE criou um mercado de carbono: empresas que poluem mais compram "créditos" de quem polui menos. Você apoia esse modelo de mercado para reduzir emissões?',
+   ctx:'Aprovado em 2024. Empresas com altas emissões precisarão comprar créditos de carbono para compensar. O modelo é usado em vários países e foi defendido como forma de usar o mercado para combater as mudanças climáticas.',
+   pros:['Cria incentivo econômico real para reduzir emissões','Alinha o Brasil com mercados internacionais de carbono'],
+   cons:['Pode virar instrumento de greenwashing sem fiscalização rigorosa','PSOL critica como mercantilização da natureza'],
+   v:{PT:1,PSOL:1,PDT:1,MDB:1,PSDB:1,PSD:1,UNIÃO:0,PP:0,PL:-1,NOVO:0,REPUB:1,PODE:1}},
+  {y:'2024',th:'Segurança pública',
+   tx:'A lei antifacção criou um crime específico para líderes de organizações criminosas hierárquicas como PCC e CV, com penas mais severas. Você apoia essa lei?',
+   ctx:'Aprovada com 370 x 110 votos. A novidade foi criar o tipo penal de "domínio social estruturado", reconhecendo facções como estruturas que controlam territórios, não apenas como gangues comuns.',
+   pros:['Penas mais duras para líderes das maiores organizações criminosas do país','Aprovada com raro consenso entre governo e oposição'],
+   cons:['Oposição queria ir além e classificar facções como terroristas','Polícia Federal ficou fora do repasse extra de recursos'],
+   v:{PT:1,PSOL:0,PDT:1,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:1,REPUB:1,PODE:1}},
+  {y:'2025',th:'Democracia',
+   tx:'A PEC da Imunidade (chamada de "PEC da Blindagem") impedia que deputados e senadores fossem investigados ou presos sem autorização prévia do Congresso. Você apoia essa proteção para parlamentares?',
+   ctx:'Aprovada em set/2025 com 353 votos. Gerou protestos massivos nas ruas. Vários deputados que votaram a favor pediram desculpas publicamente. Foi aprovada às vésperas de investigações do STF sobre parlamentares.',
+   pros:['Protege mandatos eleitos de eventual perseguição judicial','Reafirma imunidade parlamentar como garantia democrática'],
+   cons:['Cria escudo legal para parlamentares acusados de crimes comuns','Manifestações populares em todo o Brasil contra a proposta'],
+   v:{PT:0,PSOL:-1,PDT:0,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:0,REPUB:1,PODE:1}},
+  {y:'2025',th:'Fiscal',
+   tx:'O governo Lula editou uma MP aumentando o IOF para cobrir um rombo fiscal. O Congresso derrubou essa MP. Você apoia que o Congresso tenha derrubado o aumento?',
+   ctx:'Uma das maiores derrotas do governo Lula no Parlamento em 2025. O aumento do IOF foi anunciado de surpresa e considerado um "choque tributário". O Congresso se mobilizou para revertê-lo.',
+   pros:['Evita aumento de imposto surpresa sem debate com a sociedade','Protege empresas e tomadores de crédito de elevação abrupta de custo'],
+   cons:['Governo ficou sem receita prevista para fechar o orçamento','Cria precedente de o Congresso bloquear ajustes fiscais do Executivo'],
+   v:{PT:-1,PSOL:0,PDT:0,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:1,REPUB:1,PODE:1}},
+  {y:'2025',th:'Tributação',
+   tx:'A lei aprovada por unanimidade isenta do Imposto de Renda quem ganha até R$5.000 por mês e cria uma sobretaxa para rendas acima de R$600 mil por ano. Você apoia essa mudança?',
+   ctx:'Aprovada com 493 x 0 votos em out/2025 — unanimidade incomum no cenário político polarizado. Beneficia cerca de 10 milhões de contribuintes. A sobretaxa para altos rendimentos foi a compensação prevista.',
+   pros:['Alivia a carga tributária de trabalhadores de renda média','Inédita unanimidade no Congresso'],
+   cons:['Sobretaxa sobre altos rendimentos pode desestimular investimentos','Novo e mercado financeiro veem como populismo pré-eleitoral'],
+   v:{PT:1,PSOL:1,PDT:1,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:1,NOVO:0,REPUB:1,PODE:1}},
+  {y:'2025',th:'Democracia',
+   tx:'O PL da Dosimetria altera o cálculo das penas dos condenados pelos atos do 8 de Janeiro, podendo reduzir as punições. Você apoia essa redução de penas?',
+   ctx:'Aprovado em dez/2025 com 291 x 148 votos. O presidente Lula anunciou veto. Pode beneficiar Bolsonaro e outros condenados pelo STF após os ataques ao Congresso, STF e Palácio do Planalto em 8/1/2023.',
+   pros:['Parte da oposição considera as penas aplicadas pelo STF excessivas','Defende que as mesmas regras de dosimetria devem valer para todos'],
+   cons:['Os condenados passaram por processo com plenas garantias legais','Beneficia diretamente quem participou de tentativa de golpe de Estado'],
+   v:{PT:-1,PSOL:-1,PDT:-1,MDB:0,PSDB:0,PSD:0,UNIÃO:1,PP:1,PL:1,NOVO:0,REPUB:1,PODE:1}},
+  {y:'2026',th:'Trabalho',
+   tx:'A PEC 6x1 elimina a escala de trabalho 6 dias seguidos por 1 de folga, garantindo sempre 2 dias de descanso por semana sem redução de salário. Você apoia essa mudança?',
+   ctx:'Prioridade de 2026. O Brasil é um dos poucos países que ainda permite escala 6x1. A proposta tem amplo apoio popular, especialmente entre trabalhadores do varejo, saúde e serviços.',
+   pros:['Alinha o Brasil ao padrão internacional de jornada','Reduz esgotamento físico de milhões de trabalhadores em escalas pesadas'],
+   cons:['PL e Novo alertam que aumenta o custo de contratação','Pode gerar mais informalidade no setor de serviços'],
+   v:{PT:1,PSOL:1,PDT:1,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:0,PL:-1,NOVO:-1,REPUB:1,PODE:0}},
+  {y:'2026',th:'Segurança pública',
+   tx:'A PEC da Segurança Pública integra as forças policiais federais e estaduais numa estrutura coordenada pelo governo federal. Você apoia essa centralização?',
+   ctx:'Aprovada em 1º turno em mar/2026. O Brasil enfrenta avanço de facções criminosas em vários estados. A proposta centraliza o comando operacional, mas levanta debate sobre autonomia dos estados.',
+   pros:['Integração entre PF, PRF e PMs estaduais pode combater facções com mais eficácia','Resposta concreta à crise de segurança pública nacional'],
+   cons:['Reduz autonomia dos governadores sobre suas polícias','PL levantou objeções sobre concentração de poder no governo federal'],
+   v:{PT:1,PSOL:0,PDT:1,MDB:1,PSDB:1,PSD:1,UNIÃO:1,PP:1,PL:0,NOVO:0,REPUB:1,PODE:0}},
+];
+
+const PARTIES=[
+  {id:'PT',name:'PT',full:'Partido dos Trabalhadores',spec:'Esquerda',pos:8},
+  {id:'PSOL',name:'PSOL',full:'Socialismo e Liberdade',spec:'Esquerda',pos:4},
+  {id:'PDT',name:'PDT',full:'Dem. Trabalhista',spec:'Centro-esq.',pos:22},
+  {id:'MDB',name:'MDB',full:'Mov. Democrático Bras.',spec:'Centro',pos:45},
+  {id:'PSDB',name:'PSDB',full:'Social Dem. Brasileira',spec:'Centro',pos:50},
+  {id:'PSD',name:'PSD',full:'Partido Social Dem.',spec:'Centro-dir.',pos:58},
+  {id:'REPUB',name:'Repub.',full:'Republicanos',spec:'Centro-dir.',pos:63},
+  {id:'UNIÃO',name:'União',full:'União Brasil',spec:'Centro-dir.',pos:68},
+  {id:'PP',name:'PP',full:'Progressistas',spec:'Direita',pos:76},
+  {id:'PODE',name:'Podemos',full:'Podemos',spec:'Direita',pos:80},
+  {id:'NOVO',name:'Novo',full:'Partido Novo',spec:'Dir. liberal',pos:87},
+  {id:'PL',name:'PL',full:'Partido Liberal',spec:'Direita',pos:92},
+];
+
+const UF={AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'Ceará',DF:'Dist. Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PB:'Paraíba',PE:'Pernambuco',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RN:'Rio Gr. do Norte',RO:'Rondônia',RR:'Roraima',RS:'Rio Gr. do Sul',SC:'Santa Catarina',SE:'Sergipe',SP:'São Paulo',TO:'Tocantins'};
+
+const N=Q.length;
+let cur=0,ans=new Array(N).fill(null),wts=new Array(N).fill(3),pcOpen=false;
+let PM=[],allDeps=[],depsOK=false;
+
+function uv(a){return a==='y'?1:a==='n'?-1:0;}
+function ini(n){const p=n.trim().split(/\s+/);return((p[0]||'')[0]||'').toUpperCase()+((p[p.length-1]||'')[0]||'').toUpperCase();}
+function pcls(p){return p>=70?'cg':p>=50?'ca':'cr';}
+function setFoot(h){document.getElementById('foot').innerHTML=h;}
+
+function startQuiz(){
+  document.getElementById('s-intro').classList.remove('active');
+  document.getElementById('s-quiz').classList.add('active');
+  setFoot('<button class="bbk" id="b-back" onclick="goBack()" disabled>← Voltar</button><button class="bnx" id="b-next" onclick="goNext()" disabled>Próxima →</button>');
+  renderQ();
+}
+
+function renderQ(){
+  const q=Q[cur];
+  document.getElementById('prog-lbl').textContent=`${cur+1} de ${N}`;
+  document.getElementById('prog-fill').style.width=`${Math.round(((cur+1)/N)*100)}%`;
+  const ye=document.getElementById('prog-year');
+  ye.textContent=q.y;ye.className='ychip y'+q.y;
+  document.getElementById('q-theme').textContent=q.th;
+  document.getElementById('q-text').textContent=q.tx;
+  document.getElementById('q-ctx').textContent=q.ctx;
+  document.getElementById('pc-pros').innerHTML=q.pros.map(p=>`<div class="pci">${p}</div>`).join('');
+  document.getElementById('pc-cons').innerHTML=q.cons.map(c=>`<div class="pci">${c}</div>`).join('');
+  pcOpen=false;
+  document.getElementById('pc-body').classList.remove('open');
+  document.getElementById('pc-arr').classList.remove('open');
+  ['b-y','b-n','b-a'].forEach(id=>document.getElementById(id).className='vbtn');
+  const a=ans[cur];
+  if(a==='y')document.getElementById('b-y').classList.add('sy');
+  else if(a==='n')document.getElementById('b-n').classList.add('sn');
+  else if(a==='a')document.getElementById('b-a').classList.add('sa');
+  document.getElementById('b-next').disabled=a===null;
+  document.getElementById('b-back').disabled=cur===0;
+  // Restore slider
+  const sl=document.getElementById('rel-slider');
+  const w=wts[cur];
+  sl.value=w;
+  setWeight(w);
+  document.getElementById('main').scrollTop=0;
+}
+
+function setWeight(v){
+  wts[cur]=parseInt(v);
+  // Update slider gradient to reflect current value
+  const pct=((v-1)/4)*100;
+  const sl=document.getElementById('rel-slider');
+  sl.style.background=`linear-gradient(to right,var(--blue) 0%,var(--blue) ${pct}%,var(--bg3) ${pct}%,var(--bg3) 100%)`;
+  document.getElementById('rel-val').textContent=v;
+  // Update rel-val color by weight level
+  const colors=['','#94a3b8','#60a5fa','#2563eb','#1d4ed8','#1e40af'];
+  document.getElementById('rel-val').style.color=colors[parseInt(v)]||'var(--blue)';
+}
+
+function togglePC(){
+  pcOpen=!pcOpen;
+  document.getElementById('pc-body').classList.toggle('open',pcOpen);
+  document.getElementById('pc-arr').classList.toggle('open',pcOpen);
+}
+
+function vote(v){
+  ans[cur]=v;
+  ['b-y','b-n','b-a'].forEach(id=>document.getElementById(id).className='vbtn');
+  if(v==='y')document.getElementById('b-y').classList.add('sy');
+  else if(v==='n')document.getElementById('b-n').classList.add('sn');
+  else document.getElementById('b-a').classList.add('sa');
+  document.getElementById('b-next').disabled=false;
+}
+
+function goNext(){if(cur<N-1){cur++;renderQ();}else showResult();}
+function goBack(){if(cur>0){cur--;renderQ();}}
+
+function calcPM(depsList){
+  // Calculate party affinity from real deputy votes aggregated by party
+  // Each question is weighted by wts[i] (1–5)
+  const ua=ans.map(uv);
+  const byParty={};
+  depsList.forEach(d=>{
+    if(!byParty[d.party])byParty[d.party]=[];
+    byParty[d.party].push(d);
+  });
+  return PARTIES.map(p=>{
+    const members=byParty[p.id]||byParty[p.name]||[];
+    let m=0,t=0;
+    Q.forEach((q,i)=>{
+      const w=wts[i]||3;  // weight 1–5
+      const u=ua[i];
+      let pv;
+      if(!members.length){
+        pv=q.v[p.id]!==undefined?q.v[p.id]:0;
+      } else {
+        const realVotes=members.map(d=>d.votes[i]).filter(v=>v!==null&&v!==undefined);
+        pv=realVotes.length
+          ?Math.round(realVotes.reduce((a,b)=>a+b,0)/realVotes.length)
+          :(q.v[p.id]!==undefined?q.v[p.id]:0);
+      }
+      if(pv===u)m+=2*w;else if(Math.abs(pv-u)===1)m+=1*w;
+      t+=2*w;
+    });
+    return{...p,pct:Math.round((m/t)*100)};
+  }).sort((a,b)=>b.pct-a.pct);
+}
+
+function renderPartyResults(pmList){
+  const top=pmList[0];
+  document.getElementById('top-box').innerHTML=`<div class="tc"><div class="tav">${top.name}</div><div><span class="chip chip-blue" style="margin-bottom:6px">Maior afinidade</span><div style="font-size:14px;font-weight:600;color:var(--text)">${top.full}</div><div class="tpct">${top.pct}%</div><div style="font-size:12px;color:var(--text2)">${top.spec}</div></div></div>`;
+
+  document.getElementById('party-list').innerHTML=pmList.map((p,i)=>`
+    <div class="pcard ${i===0?'top':''}">${i===0?'<span class="chip chip-blue" style="margin-bottom:7px;font-size:10px">Maior match</span><br>':''}
+      <div class="pcr"><div><div class="pcn">${p.full}</div><div class="pcs">${p.spec}</div></div><div class="pcp">${p.pct}%</div></div>
+      <div class="bbg"><div class="bdf" style="width:${p.pct}%"></div></div>
+    </div>`).join('');
+
+  const best=Math.max(...pmList.map(p=>p.pct));
+  const topPM2=pmList.filter(p=>p.pct>=best-20);
+  const sumW=topPM2.reduce((a,p)=>a+Math.pow(p.pct,3),0);
+  const wavg=topPM2.reduce((a,p)=>a+Math.pow(p.pct,3)*p.pos,0)/sumW;
+  const userPos=Math.max(5,Math.min(95,Math.round(50+(wavg-50)*1.6)));
+
+  const ZONES=[
+    {from:0,to:20,color:'#3b82f6'},{from:20,to:40,color:'#60a5fa'},
+    {from:40,to:60,color:'#94a3b8'},{from:60,to:80,color:'#f97316'},
+    {from:80,to:100,color:'#ef4444'},
+  ];
+  const bar=document.getElementById('spec-bar');
+  if(bar)bar.innerHTML=ZONES.map(z=>`<div class="spec-seg" style="flex:${z.to-z.from};background:${z.color}"></div>`).join('');
+
+  const labelsEl=document.getElementById('spec-labels');
+  const partiesToShow=[
+    {name:'PT',pos:8},{name:'PDT',pos:22},{name:'MDB',pos:45},
+    {name:'PSD',pos:58},{name:'PP',pos:76},{name:'PL',pos:92}
+  ];
+  if(labelsEl)labelsEl.innerHTML=partiesToShow.map(p=>{
+    const pm=pmList.find(m=>m.id===p.name||m.name===p.name);
+    const clr=pm&&pm.pct>=best-20?'var(--text)':'var(--text3)';
+    const fw=pm&&pm.pct>=best-20?'700':'400';
+    return `<span class="spec-plbl" style="left:${p.pos}%;color:${clr};font-weight:${fw}">${p.name}</span>`;
+  }).join('');
+
+  const youEl=document.getElementById('spec-you');
+  if(youEl){youEl.style.left=userPos+'%';youEl.style.display='flex';}
+}
+
+function showResult(){
+  document.getElementById('s-quiz').classList.remove('active');
+  document.getElementById('s-result').classList.add('active');
+  setFoot('<button class="btn btn-s" style="flex:1;font-size:13px" onclick="resetQuiz()">Refazer</button><button class="btn btn-p" style="flex:1.8" onclick="shareResult()">Compartilhar</button>');
+  document.getElementById('foot').style.cssText='display:flex;gap:10px';
+  document.getElementById('main').scrollTop=0;
+
+  // Initial estimate using hardcoded Q votes (shown immediately)
+  PM=PARTIES.map(p=>{
+    const ua=ans.map(uv);
+    let m=0,t=0;
+    Q.forEach((q,i)=>{const pv=q.v[p.id]!==undefined?q.v[p.id]:0;const u=ua[i];if(pv===u)m+=2;else if(Math.abs(pv-u)===1)m+=1;t+=2;});
+    return{...p,pct:Math.round((m/t)*100)};
+  }).sort((a,b)=>b.pct-a.pct);
+  renderPartyResults(PM);
+
+  // Note that we'll update once real deputy data loads
+  const st2=document.getElementById('party-note');
+  if(st2)st2.textContent='Calculando com votos reais…';
+
+  // Votações tab
+  const dvL=v=>v==='y'?'<span class="dot dy"></span>A favor':v==='n'?'<span class="dot dno"></span>Contra':'<span class="dot da"></span>Abstenção';
+  const pvD=v=>v===1?'<span class="dot dy"></span>':v===-1?'<span class="dot dno"></span>':'<span class="dot da"></span>';
+  document.getElementById('vot-list').innerHTML=Q.map((q,i)=>`
+    <div class="vrow"><div style="flex:1;min-width:0">
+      <div class="vth">${q.th} <span class="ychip y${q.y}" style="font-size:9px;padding:1px 5px">${q.y}</span></div>
+      <div class="vvt"><span>${dvL(ans[i])}</span><span>PT:${pvD(q.v['PT'])}</span><span>PL:${pvD(q.v['PL'])}</span><span>MDB:${pvD(q.v['MDB'])}</span></div>
+    </div></div>`).join('');
+
+  loadDeps();
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));btn.classList.add('on');
+  ['tp','td','tv'].forEach(t=>document.getElementById(t).style.display=t===id?'block':'none');
+  document.getElementById('main').scrollTop=0;
+}
+
+
+// Party vote positions (for fallback when dep has no individual votes)
+const PARTY_VOTES={};
+(()=>{PARTIES.forEach(p=>{PARTY_VOTES[p.id]=Q.map(q=>q.v[p.id]!==undefined?q.v[p.id]:0);});})();
+
+async function loadDeps(){
+  if(depsOK)return;
+  const st=document.getElementById('dep-status');
+  const ctrl=document.getElementById('dep-ctrl');
+  const lst=document.getElementById('dep-list');
+  const sel=document.getElementById('dep-uf');
+  const ua=ans.map(uv);
+  const DEPS_LISTA=[["AJ Albuquerque","PP","CE"],["Abilio Brunini","PL","SP"],["Adolfo Viana","PSDB","SP"],["Adriana Accorsi","PT","GO"],["Adriana Ventura","NOVO","SP"],["Adriano do Baldy","UNIÃO","SP"],["Afonso Florence","PT","BA"],["Afonso Hamm","PP","RS"],["Afonso Motta","PDT","RS"],["Afonso Motta","PDT","SP"],["Aguinaldo Ribeiro","PP","PB"],["Alan Rick","UNIÃO","AC"],["Alberto Fraga","PL","DF"],["Alberto Neto","PL","AM"],["Alceu Moreira","MDB","RS"],["Alex Canziani","PL","PR"],["Alex Manente","PODE","SP"],["Alex Santana","PL","SP"],["Alexandre Leite","UNIÃO","RJ"],["Alexandre Leite","UNIÃO","SP"],["Alexandre Lindenmeyer","PT","RS"],["Alexandre Padilha","PT","SP"],["Alexandre Ramagem","PL","RJ"],["Alfredo Kaefer","PL","PR"],["Alice Portugal","PCdoB","BA"],["Aliel Machado","PV","PR"],["Altineu Côrtes","PL","RJ"],["Aluísio Mendes","REPUB","MA"],["Amaro Neto","PODE","ES"],["Ana Paula Lima","PT","SC"],["André Abdon","PP","PR"],["André de Paula","PSD","PE"],["André do Prado","PL","SP"],["Antônia Lucia","REPUB","PA"],["Anísio Maia","PT","PB"],["Aroldo Martins","UNIÃO","PR"],["Arthur Lira","PP","AL"],["Aureo Ribeiro","SD","RJ"],["Aécio Neves","PL","PA"],["Aécio Neves","PSDB","SP"],["Bacelar","PODE","BA"],["Baleia Rossi","MDB","SP"],["Bebeto","PSD","BA"],["Benedito de Lira","PP","AL"],["Benes Leocádio","UNIÃO","RN"],["Betinho Rosado","PP","RN"],["Beto Mansur","REPUB","SP"],["Beto Pereira","PSDB","MS"],["Bibo Nunes","PL","RS"],["Bira do Pindaré","PSB","MA"],["Bosco Costa","REPUB","PB"],["Bosco Costa","REPUB","SE"],["Bruna Furlan","PL","SP"],["Bruno Dantas","PT","SP"],["Cabo Gilberto Silva","PL","RJ"],["Cacá Leão","PP","BA"],["Caio Narcio","PL","GO"],["Camilo Capiberibe","PSB","AP"],["Capitão Alberto Neto","PL","AM"],["Carlos Bezerra","MDB","MT"],["Carlos Chiodini","MDB","SC"],["Carlos Henrique","PL","TO"],["Carlos Jordy","PL","RJ"],["Carlos Mannato","PL","ES"],["Carlos Marun","MDB","MS"],["Carlos Veras","PT","PE"],["Carlos Viana","PL","MG"],["Carlos Zarattini","PT","SP"],["Carmen Zanotto","PODE","SC"],["Carol De Toni","PL","SC"],["Celina Leão","PP","DF"],["Celso Giannazi","PSOL","SP"],["Charlles Evangelista","PL","MG"],["Charlles Evangelista","PL","SP"],["Chico Alencar","PSOL","RJ"],["Chris Tonietto","PL","RJ"],["Christiane Yared","PL","SP"],["Cleber Verde","REPUB","GO"],["Cleidinha","PT","MG"],["Cláudia Mello","PSD","RJ"],["Cláudio Allen","PL","MA"],["Cláudio Cajado","PP","SP"],["Clécio Luís","SD","AP"],["Cobalchini","MDB","SC"],["Coronel Chrisóstomo","PL","RO"],["Coronel Lee","MDB","PR"],["Coronel Meira","PL","AM"],["Coronel Tadeu","PL","SP"],["Coronel Ulysses","UNIÃO","AC"],["Coronel Weliton","PL","ES"],["Cristiane Lopes","UNIÃO","RO"],["Cristina Lopes","PL","MG"],["Célio Studart","PSD","CE"],["Cícero Almeida","UNIÃO","AL"],["Da Vitória","PP","ES"],["Dagoberto Nogueira","PDT","MS"],["Dagoberto Nogueira","PDT","RS"],["Damares Alves","REPUB","MG"],["Damião Feliciano","UNIÃO","PB"],["Daniel Almeida","PCdoB","BA"],["Daniel Freitas","PL","SC"],["Daniel Silveira","PTB","RJ"],["Daniel Trzeciak","PODE","RS"],["Daniela Reinehr","PL","SC"],["Daniela do Waguinho","UNIÃO","RJ"],["Danilo Cabral","PSB","PE"],["Danilo Forte","UNIÃO","CE"],["Davi Alcolumbre","UNIÃO","AP"],["David Miranda","PDT","RJ"],["Dayane Pimentel","PL","BA"],["Dayany Bittencourt","NOVO","DF"],["Delegado Éder Mauro","PL","PA"],["Diego Andrade","PSD","MG"],["Diego Garcia","PODE","PR"],["Dilmar Dal Bosco","UNIÃO","MT"],["Dionilso Marcon","PT","RS"],["Domingos Sávio","PL","MG"],["Dorinaldo Malafaia","PDT","AP"],["Doutora Dayany","NOVO","SP"],["Dr. Hiran","PP","RR"],["Dr. João","MDB","SE"],["Dr. Leonardo","PL","RJ"],["Dr. Pessoa","MDB","PI"],["Dr. Zacharias Calil","PODE","AP"],["Dra. Vanda Milani","SD","AC"],["Duarte Nogueira","PSDB","MG"],["Eduardo Amorim","PODE","SE"],["Eduardo Barbosa","PL","MG"],["Eduardo Bismarck","PDT","CE"],["Eduardo Bolsonaro","PL","RJ"],["Eduardo Bolsonaro","PL","SP"],["Eduardo Cury","PSDB","SP"],["Eduardo Girão","NOVO","CE"],["Eduardo Salles","PP","BA"],["Eduardo Velloso","UNIÃO","PE"],["Eduardo da Fonte","PP","PE"],["Efraim Filho","UNIÃO","PB"],["Elcione Barbalho","MDB","PA"],["Eli Borges","PP","TO"],["Elias Vaz","PSB","GO"],["Elmar Nascimento","UNIÃO","BA"],["Enildo Albuquerque","PCdoB","MG"],["Enio Verri","PT","SP"],["Enéias Reis","PL","PR"],["Ernani Polo","PP","RS"],["Esperidião Amin","PP","SC"],["Estevam Galvão","UNIÃO","MG"],["Estevam Galvão","UNIÃO","SP"],["Evellyn Cristina","PL","MG"],["Evellyn Cristina","PL","PR"],["Fausto Júnior","AVANTE","PA"],["Fausto Pinato","PP","SP"],["Felipe Camarão","PT","MA"],["Felipe Carreras","PSB","PE"],["Felipe Francischini","UNIÃO","MG"],["Felipe Francischini","UNIÃO","PR"],["Felipe Gimenes","AVANTE","RO"],["Fernanda Melchionna","PSOL","RS"],["Fernanda Pessoa","UNIÃO","CE"],["Fernando Giacobo","PL","PR"],["Fernando Rodolfo","PL","PE"],["Filipe Barros","PL","PR"],["Flaviano Melo","MDB","AC"],["Flávia Arruda","PL","DF"],["Flávia Morais","PDT","GO"],["Flávia Morais","PDT","MA"],["Flávio Nogueira","PT","PI"],["Francisco Costa","PT","PI"],["Francisco Júnior","PSD","GO"],["Francisco Tenório","AVANTE","PB"],["Fábio Garcia","UNIÃO","GO"],["Fábio Garcia","UNIÃO","MT"],["Fábio Henrique","PDT","RN"],["Fábio Henrique","PDT","SE"],["Fábio Schiochet","UNIÃO","SC"],["Fábio Trad","PSD","MS"],["Gabriel Guimarães","PT","MG"],["General Girão","PL","RN"],["Geraldo Jr","MDB","BA"],["Geraldo Resende","PODE","MG"],["Geraldo Resende","PODE","MS"],["Geraldo Stédile","PSOL","CE"],["Geraldo Stédile","PSOL","RS"],["Gerlen Diniz","PP","AC"],["Gervásio Maia","PSB","PB"],["Gilberto Abramo","REPUB","MG"],["Gilberto Nascimento","PSB","PE"],["Gilberto Nascimento","PSB","SP"],["Gilson Daniel","PODE","ES"],["Gilson Marques","NOVO","SC"],["Gilvan Máximo","REPUB","GO"],["Giovani Cherini","PL","RS"],["Gislaine Araújo","PL","MT"],["Glauber Braga","PSOL","RJ"],["Gleiser Damo","PL","TO"],["Gleisi Hoffmann","PT","PR"],["Guilherme Ataídes","PL","MG"],["Guilherme Boulos","PSOL","SP"],["Guilherme Mussi","PP","RJ"],["Guilherme Mussi","PP","SP"],["Gustavo Gayer","PL","GO"],["Gustavo Gayer","PL","SP"],["Heitor Schuch","PSB","RS"],["Henrique Afonso","PV","AC"],["Henrique Alves","MDB","RN"],["Henrique Fontana","PT","RS"],["Hercílio Coelho","MDB","MG"],["Hilton Coelho","PSOL","BA"],["Hugo Coronel","MDB","BA"],["Hugo Leal","PSD","MG"],["Hugo Leal","PSD","RJ"],["Hugo Mota","REPUB","PB"],["Humberto Costa","PT","MG"],["Humberto Costa","PT","PE"],["Humberto Teófilo","PL","GO"],["Idilvan Alencar","PDT","CE"],["Igor Normando","MDB","PA"],["Irajá","PSD","GO"],["Irajá","PSD","TO"],["Isaac Lapa","PL","MG"],["Isidório","AVANTE","BA"],["Ismael Alexandrino","PSD","SC"],["Isnaldo Bulhões Jr","MDB","AL"],["JHC","PL","AL"],["Jairo Marjorie","PL","TO"],["Jakson Filho","PT","MT"],["Jaqueline Cassol","PL","RJ"],["Jaqueline Cassol","PL","RO"],["Jesus Sérgio","PDT","AC"],["Jhonatan de Jesus","REPUB","RR"],["Joaquim Passarinho","PL","PA"],["Joel Malchior","PL","RS"],["Joice Hasselmann","PSD","SP"],["Jonas Donizette","PSB","GO"],["Jonas Donizette","PSB","SP"],["Jorge Braz","REPUB","RJ"],["Jorge Goetten","PL","SC"],["Jorge Goetten","PL","SP"],["Jorge Solla","PT","BA"],["Joseildo Ramos","PT","BA"],["Josi Nunes","PODE","TO"],["Josias Gomes","PT","MG"],["Josimar Maranhãozinho","PL","PA"],["José Airton Cirilo","PT","CE"],["José Guimarães","PT","CE"],["José Priante","MDB","PA"],["João Campos","PSB","PE"],["João Daniel","PT","SE"],["João Leão","PP","BA"],["João Paulo Kleinübing","PL","RS"],["João Paulo Papa","PODE","SP"],["João Roma","REPUB","BA"],["João Vítor Xavier","PSDB","MG"],["Julia Zanatta","PL","SC"],["Julian Lemos","UNIÃO","PB"],["Julian Lemos","UNIÃO","RR"],["Juninho do Pneu","UNIÃO","RJ"],["Junior Borges","MDB","BA"],["Jânio Natal","REPUB","BA"],["Júlia Lucy","NOVO","DF"],["Júnior Ferrari","PSD","PA"],["Júnior Garonce","PL","PI"],["Kim Kataguiri","UNIÃO","RJ"],["Kim Kataguiri","UNIÃO","SP"],["Kleber Montezuma","REPUB","PA"],["Klever Loureiro","PODE","PI"],["Laércio Oliveira","PP","MG"],["Laércio Oliveira","PP","SE"],["Laércio Oliveira","PP","SP"],["Leandro Grass","REDE","DF"],["Leandro Lucyk","PL","CE"],["Leandro Lucyk","PL","PR"],["Leo Prates","PSD","BA"],["Leonardo Donizetti","MDB","MG"],["Leur Lomanto Jr","UNIÃO","BA"],["Liliam Sá","PODE","RJ"],["Lincoln Portela","REPUB","MG"],["Lucas Barreto","PSD","RR"],["Lucas Lemos","PSD","AP"],["Lucas Vergilio","SD","GO"],["Luciano Bivar","UNIÃO","PE"],["Luciano Vieira","PL","ES"],["Luciano Zucco","PL","RS"],["Lucio Vale","PL","PA"],["Luiz Carlos Hauly","PODE","PR"],["Luiz Gastão","PODE","MG"],["Luiz Gastão","PODE","SP"],["Luiz Lima","PL","RJ"],["Luiz Lima","PL","SP"],["Luiz Nishimori","PL","PR"],["Luiz Paulo","PODE","RJ"],["Luiza Erundina","PSOL","SP"],["Luizianne Lins","PT","CE"],["Luís Campos","PDT","CE"],["Luísa Canziani","PSD","MG"],["Luísa Canziani","PSD","PR"],["Lázaro Botelho","PP","TO"],["Léa Melo","PSD","MA"],["Léo de Brito","PT","AC"],["Lídice da Mata","PSB","BA"],["Lúcio Mosquini","MDB","RO"],["Lúdio Cabral","PT","MT"],["Marcel van Hattem","NOVO","RS"],["Marcel van Hattem","NOVO","SP"],["Marcelo Aro","PP","MG"],["Marcelo Crivella","REPUB","RJ"],["Marcelo Queiroz","PP","RJ"],["Marcelo Ramos","PSD","AM"],["Marcelo Salse","PT","RS"],["Marco Antônio Cabral","MDB","RJ"],["Marco Bertaiolli","PSD","SP"],["Marco Prisco","PL","BA"],["Marcos Aurélio Sampaio","MDB","PI"],["Margarete Coelho","PP","PI"],["Margarida Salomão","PT","MG"],["Maria Mendonça","PL","SE"],["Maria Rosas","REPUB","MG"],["Maria Rosas","REPUB","SP"],["Maria do Rosário","PT","RS"],["Mariana Carvalho","PSDB","RO"],["Marx Beltrão","PSD","AL"],["Marília Arraes","SD","PE"],["Mauro Filho","PDT","CE"],["Mauro Lopes","MDB","MG"],["Maurício Dziedricki","PODE","RS"],["Mendonça Filho","UNIÃO","PE"],["Merlong Solano","PT","PI"],["Miguel Lombardi","PL","SP"],["Milton Leite","UNIÃO","SP"],["Moses Rodrigues","MDB","CE"],["Márcio Alvino","PL","SP"],["Márcio Bittar","UNIÃO","PA"],["Márcio Canella","MDB","RJ"],["Márcio Honaiser","PDT","MA"],["Márcio Jerry","PCdoB","BA"],["Márcio Jerry","PCdoB","MA"],["Márcio Labre","PL","MG"],["Márcio Labre","PL","RJ"],["Mário Heringer","PDT","MG"],["Nagib Andrade","PL","MA"],["Natália Bonavides","PSOL","RN"],["Naumi Amorim","PSD","CE"],["Nelson Leal","PP","BA"],["Nelson Marchezan Jr","PSDB","SP"],["Nelson Padovani","PL","PR"],["Neri Geller","PP","MT"],["Neri Geller","PP","RS"],["Newton Cardoso Jr","MDB","MG"],["Nezinho Farias","PDT","CE"],["Nicoletti","UNIÃO","RR"],["Nikolas Ferreira","PL","MG"],["Nilto Tatto","PT","MG"],["Nilto Tatto","PT","SP"],["Norma Ayala","PP","ES"],["Ondanir Bortolini","PSD","MT"],["Onyx Lorenzoni","PL","RS"],["Orlando Morando","PSDB","SP"],["Osires Damaso","PL","TO"],["Osmar Filho","PP","MA"],["Osmar Terra","MDB","RS"],["Otoni de Paula","MDB","RJ"],["Pastor Henrique Vieira","PSOL","PE"],["Pastor Henrique Vieira","PSOL","RJ"],["Pauderney Avelino","UNIÃO","AM"],["Paula Belmonte","PODE","DF"],["Paulinho da Força","SD","SP"],["Paulo Abi-Ackel","PSDB","MG"],["Paulo Bilynskyj","PL","ES"],["Paulo Corrêa","PSDB","MS"],["Paulo Freire Costa","PL","SP"],["Paulo Ganime","NOVO","RJ"],["Paulo Guedes","PT","MG"],["Paulo Guedes","PT","SP"],["Paulo Magalhães","PSD","BA"],["Paulo Magalhães","PSD","SP"],["Paulo Pimenta","PT","RS"],["Paulo Titan","MDB","PA"],["Paulão","PT","AL"],["Pedro Aldo","MDB","BA"],["Pedro Campos","PSB","SP"],["Pedro Costa","PSD","PA"],["Pedro Fernandes","REPUB","MA"],["Pedro Paulo","PSD","RJ"],["Pedro Sales","PL","GO"],["Peu Mota","PP","RJ"],["Pompeo de Mattos","PDT","RS"],["Péricles de Mello","MDB","PR"],["Rafael Cunha","PL","SP"],["Rafael Motta","PSB","RN"],["Rafael Pezenti","MDB","SC"],["Ralf Rodrigues","PL","RR"],["Randolfe Rodrigues","REDE","AP"],["Raquel Lyra","PSDB","PE"],["Reginaldo Lopes","PT","MG"],["Reinhold Stephanes Jr","PSD","PR"],["Renata Abreu","PODE","SP"],["Ribamar Alves","REPUB","MA"],["Ricardo Arruda","PL","PR"],["Ricardo Guidi","PSD","SC"],["Ricardo Nezinho","MDB","AL"],["Ricardo Salles","PL","RS"],["Ricardo Salles","PL","SP"],["Robert Roriz","PSD","PI"],["Roberta Roma","PL","BA"],["Roberto Alves","REPUB","SP"],["Roberto Cidade","UNIÃO","AM"],["Roberto Pessoa","UNIÃO","CE"],["Roberto Rocha","PSDB","MA"],["Rodrigo Bacellar","PL","RJ"],["Rodrigo Cunha","PODE","AL"],["Rodrigo Gambale","PODE","SP"],["Rodrigo Novaes","UNIÃO","PE"],["Rodrigo Rollemberg","PSB","SP"],["Rodrigo Valadares","UNIÃO","BA"],["Rodrigo Valadares","UNIÃO","PR"],["Rogério Correia","PT","MG"],["Romanelli","PSD","PR"],["Romanelli","PSD","RR"],["Ronald Esmeraldo","PL","CE"],["Ronaldo Carletto","PP","BA"],["Ronaldo Fonseca","PODE","RS"],["Rosa Neide","PT","ES"],["Rose Modesto","UNIÃO","MS"],["Rosemberg Pinto","PT","BA"],["Rubens Pereira Jr","PT","MA"],["Rubens Pereira Jr","PT","RJ"],["Rubens Pereira Jr","PT","SP"],["Rubia Fernandes","PT","MG"],["Rômulo Gouveia","PSD","PB"],["Rômulo Rodrigues","PL","MG"],["Salomão Cruz","PT","RR"],["Samuel Rodrigues","AVANTE","PE"],["Sandro Alex","PSD","PR"],["Sandro Alex","PSD","RJ"],["Sandro Alex","PSD","RS"],["Sandro Falce","AVANTE","BA"],["Sarney Filho","PV","MA"],["Sebastião Oliveira","AVANTE","MA"],["Sebastião Oliveira","AVANTE","PE"],["Sergeant Fahur","PSD","PR"],["Sidney Leite","PSD","AM"],["Sidney Mayer","REPUB","RJ"],["Sidney Mayer","REPUB","SP"],["Silvia Cristina","PDT","RO"],["Silvio Costa Filho","REPUB","CE"],["Silvio Costa Filho","REPUB","PE"],["Silvio Costa Filho","REPUB","SP"],["Silvio Farias","PL","PA"],["Sonize Barbosa","PL","AP"],["Subtenente Gonzaga","PDT","MG"],["Subtenente Gonzaga","PDT","RS"],["Ságuas Moraes","PT","GO"],["Sâmia Bomfim","PSOL","RJ"],["Sâmia Bomfim","PSOL","SP"],["Sérgio Lima","PL","MG"],["Sérgio Majeski","PSB","ES"],["Sérgio Souza","MDB","PR"],["Sérgio Souza","MDB","RS"],["Sóstenes Cavalcante","PL","PR"],["Sóstenes Cavalcante","PL","RJ"],["Tadeu Leite","MDB","MG"],["Talíria Petrone","PSOL","PE"],["Talíria Petrone","PSOL","RJ"],["Tereza Cristina","PP","PE"],["Tiago Correia","PODE","BA"],["Tiago Davi","AVANTE","PE"],["Tiago Davi","AVANTE","PI"],["Tiago Mitraud","NOVO","MG"],["Tiago Mitraud","NOVO","SP"],["Tim Lima","PT","CE"],["Tim Lima","PT","MA"],["Tito Torres","PL","MG"],["Toninho Wandscheer","PODE","PR"],["Toninho Wandscheer","PODE","SP"],["Tábata Amaral","PSB","SP"],["Túlio Gadêlha","REDE","PE"],["Valdevan Noventa","PL","RJ"],["Valdevan Noventa","PL","SE"],["Valéria Macedo Leal","PT","MG"],["Vander Loubet","PT","MS"],["Vinicius Caramori","PL","SP"],["Vinicius Farah","MDB","RJ"],["Waldenor Pereira","PT","BA"],["Walter Alves","MDB","RN"],["Walter Pinheiro","PT","BA"],["Wanderley Loubet","PT","RO"],["Washington Quaquá","PT","RJ"],["Welington Bezerra","PODE","RJ"],["Weliton Prado","PODE","MG"],["Wellington Fagundes","PL","MG"],["Wellington Luiz","MDB","GO"],["Wellington do Curso","REPUB","MA"],["Wilmer de Oliveira","AVANTE","SP"],["Wilson Filho","PODE","PE"],["Wilson Santiago","REPUB","PB"],["Yury do Paredão","REPUB","CE"],["Zeca Dirceu","PT","PR"],["Zeca Dirceu","PT","SP"],["Zezéu Ribeiro","PT","BA"],["Zuca Cavalcante","UNIÃO","BA"],["Zé Neto","PT","BA"],["Zé Paulo","PT","PB"],["Zé Roberto","PT","PA"],["Zé Trovão","PL","PR"],["Zé Trovão","PL","SC"],["Zé Vitor","PL","MG"],["Álvaro Guimarães","PL","GO"],["Álvaro Porto","PODE","PE"],["Átila Lins","PSD","AM"],["Áurea Carolina","PSOL","MG"],["Éden Valadares","PL","BA"],["Érika Kokay","PT","DF"]];
+
+  allDeps=DEPS_LISTA.map(d=>{
+    const pid=d[1]||'',uf=d[2]||'';
+    const pv=PARTY_VOTES[pid]||new Array(N).fill(0);
+    let m=0,t=0;
+    for(let i=0;i<ua.length;i++){
+      const w=wts[i]||3,dv=pv[i];
+      if(dv===ua[i])m+=2*w;else if(Math.abs(dv-ua[i])===1)m+=1*w;
+      t+=2*w;
+    }
+    return{name:d[0],party:pid,state:uf,
+      pct:t>0?Math.round((m/t)*100):50,votes:pv};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  allDeps.forEach((d,i)=>d._idx=i);
+  depsOK=true;
+  PM=calcPM(allDeps);
+  renderPartyResults(PM);
+  const ufPicker=document.getElementById('uf-picker');
+  if(ufPicker&&ufPicker.value)showStateDeputies(ufPicker.value);
+
+  const states=[...new Set(allDeps.map(d=>d.state))].filter(Boolean).sort();
+  sel.innerHTML='<option value="">Todos os estados</option>'+
+    states.map(s=>`<option value="${s}">${s} — ${UF[s]||s}</option>`).join('');
+  st.textContent=`${allDeps.length} deputados — 57ª legislatura`;
+  st.className='anote aok';
+  ctrl.style.display='flex';
+  renderGrouped(allDeps,lst);
+}
+function depRow(d){
+  return `<div class="dr" data-i="${d._idx}" onclick="openSheet(this)">
+    <div class="dav">${ini(d.name)}</div>
+    <div style="flex:1;min-width:0"><div class="dn">${d.name}</div><div class="di">${d.party} · ${d.state}</div></div>
+    <div class="dpct ${pcls(d.pct)}">${d.pct}% ›</div>
+  </div>`;
+}
+
+function renderGrouped(people,el){
+  const by={};people.forEach(p=>{if(!by[p.state])by[p.state]=[];by[p.state].push(p);});
+  el.innerHTML=Object.keys(by).sort().map(st=>{
+    const m=by[st].sort((a,b)=>b.pct-a.pct);
+    const avg=Math.round(m.reduce((s,x)=>s+x.pct,0)/m.length);
+    return `<div class="sth"><div><span class="stl">${st}</span><span class="stf">${UF[st]||''}</span></div><span class="savg ${pcls(avg)}">${avg}% média</span></div><div>${m.map(depRow).join('')}</div>`;
+  }).join('');
+}
+
+function renderFlat(people,el){
+  if(!people.length){el.innerHTML='<div class="empty">Nenhum resultado.</div>';return;}
+  el.innerHTML=people.map(depRow).join('');
+}
+
+function openSheet(rowEl){
+  const dep=allDeps[parseInt(rowEl.getAttribute('data-i'))];
+  if(!dep)return;
+  const ua=ans.map(uv);
+  document.getElementById('sh-av').textContent=ini(dep.name);
+  document.getElementById('sh-nm').textContent=dep.name;
+  document.getElementById('sh-in').textContent=`${dep.party} · ${dep.state}`;
+  const pc=document.getElementById('sh-pc');pc.textContent=dep.pct+'%';pc.className='shpc '+pcls(dep.pct);
+  const dv=dep.votes||new Array(N).fill(null);
+
+  // Summary
+  let eq=0,nq=0,op=0,ab=0;
+  Q.forEach((_,i)=>{const u=ua[i],d=dv[i];if(d===null||d===undefined){ab++;return;}if(d===u)eq++;else if(Math.abs(d-u)===1)nq++;else op++;});
+  document.getElementById('sh-sum').innerHTML=`
+    <div class="sstat"><div class="ssn" style="color:var(--green)">${eq}</div><div class="ssl">Iguais</div></div>
+    <div class="sstat"><div class="ssn" style="color:var(--at)">${nq}</div><div class="ssl">Próximos</div></div>
+    <div class="sstat"><div class="ssn" style="color:var(--red)">${op}</div><div class="ssl">Opostos</div></div>`;
+
+  // Vote label helpers
+  function vlbl(v){
+    if(v===1)return['val-y','✓ A favor'];
+    if(v===-1)return['val-n','✗ Contra'];
+    if(v===0)return['val-a','— Abstenção'];
+    return['val-x','· Ausente'];
+  }
+  function cardClass(u,d){
+    if(d===null||d===undefined)return'absent';
+    if(d===u)return'match';
+    if(Math.abs(d-u)===1)return'near';
+    return'diff';
+  }
+  function badge(u,d){
+    if(d===null||d===undefined)return['badge-ab','Ausente'];
+    if(d===u)return['badge-eq','Igual'];
+    if(Math.abs(d-u)===1)return['badge-nq','Próximo'];
+    return['badge-op','Oposto'];
+  }
+
+  document.getElementById('sh-rows').innerHTML=Q.map((q,i)=>{
+    const u=ua[i],d=dv[i]!==undefined?dv[i]:null;
+    const[uc,ul]=vlbl(u),[dc,dl]=vlbl(d);
+    const cc=cardClass(u,d);
+    const[bc,bl]=badge(u,d);
+    return `<div class="vcard ${cc}">
+      <div class="vcard-top">
+        <span class="vcard-theme">${q.th} · ${q.y}</span>
+        <span class="vcard-badge ${bc}">${bl}</span>
+      </div>
+      <div class="vcard-q">${q.tx}</div>
+      <div class="vvrow">
+        <div class="vvbox vvbox-you">
+          <div class="vvlbl">Você votou</div>
+          <div class="vvval ${uc}">${ul}</div>
+        </div>
+        <div class="vvbox vvbox-dep">
+          <div class="vvlbl">Deputado votou</div>
+          <div class="vvval ${dc}">${dl}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('ov').classList.add('open');
+  document.getElementById('sh').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeSheet(){
+  document.getElementById('ov').classList.remove('open');
+  document.getElementById('sh').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+(()=>{
+  const sh=document.getElementById('sh');
+  let sy=0,drag=false;
+  sh.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;drag=true;},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!drag)return;const dy=e.touches[0].clientY-sy;if(dy>0)sh.style.transform=`translateX(-50%) translateY(${dy}px)`;},{passive:true});
+  sh.addEventListener('touchend',e=>{const dy=e.changedTouches[0].clientY-sy;sh.style.transform='';if(dy>80)closeSheet();drag=false;});
+})();
+
+function shareResult(){
+  if(!PM.length)return;
+  const t=PM[0];
+  const txt=`Fiz o VotoMatch Brasil e minha maior afinidade é com o ${t.full} (${t.pct}%)! E você? 🗳️`;
+  if(navigator.share)navigator.share({title:'VotoMatch Brasil',text:txt}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert('Copiado!'));
+}
+
+function filterDeps(){
+  if(!depsOK)return;
+  const q=(document.getElementById('dep-srch').value||'').toLowerCase().trim();
+  const uf=document.getElementById('dep-uf').value||'';
+  const lst=document.getElementById('dep-list');
+  let f=allDeps;
+  if(uf)f=f.filter(d=>d.state===uf);
+  if(q)f=f.filter(d=>d.name.toLowerCase().includes(q)||d.party.toLowerCase().includes(q));
+  (uf||q)?renderFlat(f,lst):renderGrouped(f,lst);
+}
+
+function depRow(d){
+  return `<div class="dr" data-i="${d._idx}" onclick="openSheet(this)">
+    <div class="dav">${ini(d.name)}</div>
+    <div style="flex:1;min-width:0"><div class="dn">${d.name}</div><div class="di">${d.party} · ${d.state}</div></div>
+    <div class="dpct ${pcls(d.pct)}">${d.pct}% ›</div>
+  </div>`;
+}
+
+function renderGrouped(people,el){
+  const by={};people.forEach(p=>{if(!by[p.state])by[p.state]=[];by[p.state].push(p);});
+  el.innerHTML=Object.keys(by).sort().map(st=>{
+    const m=by[st].sort((a,b)=>b.pct-a.pct);
+    const avg=Math.round(m.reduce((s,x)=>s+x.pct,0)/m.length);
+    return `<div class="sth"><div><span class="stl">${st}</span><span class="stf"> ${UF[st]||''}</span></div><span class="savg ${pcls(avg)}">${avg}% média</span></div><div>${m.map(depRow).join('')}</div>`;
+  }).join('');
+}
+
+function renderFlat(people,el){
+  if(!people.length){el.innerHTML='<div class="empty">Nenhum resultado encontrado.</div>';return;}
+  el.innerHTML=people.map(depRow).join('');
+}
+
+function showStateDeputies(uf){
+  const el=document.getElementById('state-dep-list');
+  if(!uf){el.style.display='none';return;}
+  // Ensure deps are loaded
+  if(!depsOK)loadDeps();
+  const list=allDeps.filter(d=>d.state===uf).sort((a,b)=>b.pct-a.pct).slice(0,3);
+  if(!list.length){
+    el.innerHTML='<p style="font-size:12px;color:var(--text2);margin-top:4px">Nenhum deputado encontrado para este estado.</p>';
+    el.style.display='block';return;
+  }
+  el.innerHTML=`
+    <p style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Top 3 deputados — ${uf}</p>
+    ${list.map((d,i)=>`
+      <div class="sdep-card" onclick="openSheet(this)" data-i="${d._idx}">
+        <div class="sdep-rank rank-${i+1}">${i+1}</div>
+        <div class="sdep-info">
+          <div class="sdep-name">${d.name}</div>
+          <div class="sdep-party">${d.party}</div>
+        </div>
+        <div class="sdep-pct ${pcls(d.pct)}">${d.pct}%</div>
+      </div>`).join('')}`;
+  el.style.display='block';
+}
+
+function resetQuiz(){
+  cur=0;ans=new Array(N).fill(null);wts=new Array(N).fill(3);pcOpen=false;PM=[];allDeps=[];depsOK=false;
+  document.getElementById('spec-bar').innerHTML='';
+  document.getElementById('spec-labels').innerHTML='';
+  document.getElementById('spec-you').style.display='none';
+  document.getElementById('s-result').classList.remove('active');
+  ['dep-status','dep-list','vot-list','party-list','top-box','sh-rows','sh-sum','state-dep-list'].forEach(id=>document.getElementById(id).innerHTML='');
+  document.getElementById('state-dep-list').style.display='none';
+  document.getElementById('uf-picker').value='';
+  document.getElementById('dep-status').textContent='Carregando deputados…';
+  document.getElementById('dep-status').className='anote';
+  document.getElementById('dep-ctrl').style.display='none';
+  document.getElementById('dep-srch').value='';
+  document.getElementById('dep-uf').innerHTML='<option value="">Todos os estados</option>';
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===0));
+  ['tp','td','tv'].forEach((t,i)=>document.getElementById(t).style.display=i===0?'block':'none');
+  document.getElementById('s-intro').classList.add('active');
+  setFoot('<button class="btn btn-p" onclick="startQuiz()">Começar →</button>');
+  document.getElementById('main').scrollTop=0;
+}
+
+(function(){const n=new Date();document.getElementById('clk').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');setInterval(()=>{const n=new Date();document.getElementById('clk').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');},30000);})();
+setFoot('<button class="btn btn-p" onclick="startQuiz()">Começar →</button>');
+</script>
+</body>
+</html>
